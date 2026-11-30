@@ -1039,10 +1039,39 @@ $$
 
 delete from learner_course where id=10;
 
+-- create a trigger to ensure that only enrolled learners can give a review about a course. 
+-- if the learner giving the review is not enrolled in that course then stop the operation altogather. 
 
+CREATE TABLE IF NOT EXISTS `lms_db_nov_2026`.`review` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `rating` DOUBLE NULL,
+  `review_text` VARCHAR(255) NULL,
+  `learner_id` INT NOT NULL,
+  `course_id` INT NOT NULL,
+  PRIMARY KEY (`id`));
 
+insert into review(rating, review_text, learner_id, course_id) 
+values ('5.0', 'Good practical course', 11,1); -- must go thru as 11 is enrolled in 1
 
+insert into review(rating, review_text, learner_id, course_id) 
+values ('1.0', 'garbage course', 10,1); -- must NOT go thru as 10 is not enrolled in 1
+-- Error Code: 1644. Learner has not enrolled in this course so not allowed to review it
 
+DELIMITER $$
+create trigger trg_review_check
+BEFORE INSERT on review
+FOR EACH ROW
+BEGIN
+	IF NOT EXISTS 
+		(select 1 
+        from learner_course lc 
+        where lc.learner_id = NEW.learner_id AND lc.course_id = NEW.course_id) THEN
+        
+        SIGNAL SQLSTATE '45000' SET message_text ='Learner has not enrolled in this course so not allowed to review it'; 
+	 
+	END IF; 
 
+END;
+$$
 
 

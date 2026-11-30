@@ -1146,7 +1146,59 @@ CREATE TABLE IF NOT EXISTS `lms_db_nov_2026`.`review` (
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
+-- cursors : they are used to loop through a result set one record at a time. 
 
+select c.name 
+from learner l 
+JOIN learner_course lc ON lc.learner_id = l.id
+JOIN course c ON c.id = lc.course_id
+and l.id=7;
+ 
+    
+-- in the above query we get the result in one go. 
+-- but if we use cursor, we will get same resultset, one record at a time so we can do some ops with them if need be. 
+
+-- create the procedure to display all courses by learber id using cursor. 
+delimiter $$
+create procedure learner_by_course(IN p_learner_id INT, OUT p_courses varchar(500))
+begin
+	declare v_num INT; 
+    declare i INT default 0; 
+    declare c_name varchar(255) default ''; 
+    declare courses varchar(500) default '';
+    
+	-- write sql and save it in cursor 
+    DECLARE cur cursor FOR  
+		select c.name 
+		from learner l 
+		JOIN learner_course lc ON lc.learner_id = l.id
+		JOIN course c ON c.id = lc.course_id
+		and l.id= p_learner_id; 
+	
+    -- our query is in cursor but we need to fetch that info , but before that lets figure out th enumber f times we need to run the loop 
+    select count(id) into v_num
+    from learner_course
+    where learner_id = p_learner_id; 
+    
+    -- open the cursor 
+    open cur;
+	while i < v_num do
+		 -- fetch course names from cursor cur 
+		fetch cur into c_name;  -- one by one the course names will be with c_name 
+		SET courses = CONCAT(courses , ' ' , c_name);
+        SET i = i +1; 
+    end while;
+    
+    close cur; 
+    
+    SET p_courses = courses; 
+end; 
+$$
+drop procedure learner_by_course;
+
+CALL learner_by_course(9, @courses); 
+select @courses; 
+-- Error Code: 1292. Truncated incorrect DOUBLE value: ' , '
 
 
 

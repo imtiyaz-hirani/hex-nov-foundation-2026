@@ -1074,4 +1074,90 @@ BEGIN
 END;
 $$
 
+-- Transaction 
+select @@autocommit; 
+-- the default of @@autocommit is 1 which means that all our queries for insert, update and delete are already commited 
+-- so we never have to write COMMIT as such 
+
+-- As Devs, u do have an option to ROLLBACK the operations if you want to if it violates your criteria 
+
+/*
+ex. lets say we have 2 operations connected togather. 
+
+START Transaction 
+	insert op   --
+    update        |   Either both or nothing : Atomicity 
+			    --
+END 
+
+a review is inserted in review table and at the same time the review_count column/attribute in course table must be incremented to 1. 
+
+*/
+
+DELIMITER //
+create procedure post_review( IN p_rating double, IN p_review_text varchar(255),IN p_learner_id INT, IN p_course_id INT)
+BEGIN
+	start transaction;
+    
+    insert into review(rating, review_text, learner_id, course_id) 
+	values (p_rating, p_review_text, p_learner_id, p_course_id);
+    savepoint review_add; 
+    
+    update course SET review_count = (review_count+1) where id = p_course_id; 
+    
+    if (p_rating > 5 OR p_rating < 1) THEN
+    ROLLBACK to review_add;
+        signal sqlstate '45000' set message_text = 'Invalid rating given, insert and update of review rolled back.';
+    END IF; 
+    
+    if row_count() = 1 THEN
+		COMMIT;
+	ELSE
+		ROLLBACK to review_add;
+        signal sqlstate '45000' set message_text = 'course count update failed, insert of review rolled back.';
+    END IF; 
+END;
+
+drop procedure post_review;
+
+
+CALL post_review(5.0, 'Good practical course', 7,2); -- this works 
+CALL post_review(6.0, 'good', 7,1); -- this shd rollback until savepoint 
+
+drop table review; 
+CREATE TABLE IF NOT EXISTS `lms_db_nov_2026`.`review` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `rating` DOUBLE NULL,
+  `review_text` VARCHAR(255) NULL,
+  `learner_id` INT NOT NULL,
+  `course_id` INT NOT NULL,
+  PRIMARY KEY (`id`, `learner_id`, `course_id`),
+  INDEX `fk_review_learner1_idx` (`learner_id` ASC) ,
+  INDEX `fk_review_course1_idx` (`course_id` ASC) ,
+  CONSTRAINT `fk_review_learner1`
+    FOREIGN KEY (`learner_id`)
+    REFERENCES `lms_db_nov_2026`.`learner` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+  CONSTRAINT `fk_review_course1`
+    FOREIGN KEY (`course_id`)
+    REFERENCES `lms_db_nov_2026`.`course` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 

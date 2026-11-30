@@ -988,14 +988,56 @@ View cannnot take any i/p from end user
 Procedure can take i/p via IN parameter / INOUT parameter 
 */
 
+-- Trigger (happens without manual calling)
+-- insert , delete, update 
+-- create a trigger and connect it to 
+-- 1. insert (before or after) 
+-- 2. delete (before or after)
+-- 3. update (before or after)
 
+CREATE TABLE IF NOT EXISTS `lms_db_nov_2026`.`enrollment_audit_log` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `action` VARCHAR(45) NULL,
+  `performed_by` VARCHAR(45) NULL,
+  `performed_at` DATE NULL,
+  `learner_id` INT NULL,
+  `course_id` INT NULL,
+  PRIMARY KEY (`id`))
+ENGINE = InnoDB;
 
+-- write a trigger that gets executed AFTER the INSERT on learner_course table happens. save the record of the operation in 
+-- enrollment_audit_log table
 
+DELIMITER $$
+create trigger trg_enroll_audit_logs
+AFTER INSERT ON learner_course
+FOR EACH ROW 
+BEGIN
+	INSERT into enrollment_audit_log(action, performed_by, performed_at, learner_id, course_id) 
+    values ('ENROLL', user(), current_date() , NEW.learner_id , NEW.course_id);
+END;
+$$
 
+-- this trigger will fire on this query
+/*
+insert into learner_course(learner_id, course_id, date_of_enroll, amount_paid, coupon, discount)
+values 
+(p_learner_id, p_course_id, current_date(), p_amount_paid, p_coupon, v_discount); 
+*/
 
+CALL enroll(11, 2, 6000, 'OFF500'); -- works
 
+DELIMITER $$
+create trigger trg_unenroll_audit_logs
+AFTER DELETE ON learner_course
+FOR EACH ROW 
+BEGIN
+	INSERT into enrollment_audit_log(action, performed_by, performed_at, learner_id, course_id) 
+    values ('UN_ENROLL', user(), current_date() , OLD.learner_id , OLD.course_id);
+END;
+$$
 
-
+delete from learner_course where id=10;
 
 
 

@@ -12,7 +12,7 @@ public class DBConnection {
         // Step 1: loading the driver
         try{
             Class.forName("com.mysql.cj.jdbc.Driver");
-            IO.println("Driver loaded...");
+            //IO.println("Driver loaded...");
         } catch (ClassNotFoundException e) {
             IO.println("Driver issue " + e.getMessage());
         }
@@ -23,7 +23,7 @@ public class DBConnection {
                     "JDBC:mysql://localhost:3306/lms_db_nov_2026",
                     "root",
                     "deepcoder");
-            IO.println("Connection established at loc: " + con);
+           // IO.println("Connection established at loc: " + con);
         } catch (Exception e) {
             IO.println("Connection issue " + e.getMessage());
         }
@@ -34,7 +34,7 @@ public class DBConnection {
         try {
             if (!con.isClosed()) {
                 con.close();
-                IO.println("Db Connection closed..");
+               // IO.println("Db Connection closed..");
             }
         } catch (SQLException e) {
             IO.println("DB close issue " + e.getMessage());

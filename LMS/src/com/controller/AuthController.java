@@ -3,6 +3,7 @@ package com.controller;
 import com.dao.AuthDao;
 import com.dao.impl.AuthDaoImpl;
 import com.dto.CourseDto;
+import com.dto.LearnerDto;
 import com.enums.Role;
 import com.exception.InvalidCredentialsException;
  import com.model.Contact;
@@ -51,7 +52,10 @@ public class AuthController {
                             case 2 ->{
                                 List<CourseDto> list =  adminController.getCoursesInfo();
                                 list.forEach(System.out :: println);
-                                break;
+                            }
+                            case 3->{
+                                List<LearnerDto> list =  adminController.getLearnerInfo();
+                                list.forEach(System.out :: println);
                             }
                             default -> {
                                 IO.println("invalid input, try again");

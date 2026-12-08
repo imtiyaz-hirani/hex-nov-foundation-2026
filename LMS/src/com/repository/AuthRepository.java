@@ -30,7 +30,7 @@ public class AuthRepository {
                 String role = callableStatement.getString(3);
                 return Role.valueOf(role);
         } catch (SQLException e) {
-            e.printStackTrace();
+            // e.printStackTrace();
             throw new InvalidCredentialsException("Invalid credentials");
         }
     }

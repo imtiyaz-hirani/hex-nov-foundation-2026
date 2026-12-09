@@ -6,10 +6,11 @@ import com.dto.LearnerDto;
 import com.repository.AdminRepository;
 
 import java.util.List;
+import java.util.Scanner;
 
 public class AdminDaoImpl implements AdminDao {
     AdminRepository adminRepository = new AdminRepository();
-
+    Scanner sc = new Scanner(System.in);
     @Override
     public List<CourseDto> getCourseInfo() {
         return adminRepository.getCourseInfo();
@@ -35,7 +36,16 @@ public class AdminDaoImpl implements AdminDao {
         for(String dept : listDept){
             IO.println("Press " + count++ + " for " + dept);
         }
+        int input = sc.nextInt();
+        if(input < 1 || input > listDept.size()){
+            IO.println("Invalid dept..");
+            return List.of();
+        }
+        List<CourseDto> filteredList =
+        list.stream()  // Only those elements that satisfy the condition stay in the list.
+                .filter(dto -> dto.departmentName().equals(listDept.get(input-1)))
+                .toList();
 
-        return null;
+        return filteredList;
     }
 }

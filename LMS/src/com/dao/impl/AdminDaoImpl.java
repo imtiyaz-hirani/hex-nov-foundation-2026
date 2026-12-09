@@ -4,9 +4,12 @@ import com.dao.AdminDao;
 import com.dto.CourseDto;
 import com.dto.LearnerDto;
 import com.repository.AdminRepository;
+import com.utility.CourseSortUtility;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
+import java.util.function.ToIntFunction;
 
 public class AdminDaoImpl implements AdminDao {
     AdminRepository adminRepository = new AdminRepository();
@@ -47,5 +50,50 @@ public class AdminDaoImpl implements AdminDao {
                 .toList();
 
         return filteredList;
+    }
+
+    @Override
+    public List<CourseDto> getCourseInfoWithSorting() {
+        List<CourseDto> list = adminRepository.getCourseInfo(); // this comes from DB
+       // list.forEach(System.out :: println);
+        IO.println("1 for Sorting by fee ASC");
+        IO.println("2 for Sorting by fee DESC");
+        IO.println("3 for Sorting by natural order of Id");
+        IO.println("4. for Sorting by course name");
+        int input = sc.nextInt();
+
+        switch(input){
+            case 1->{
+                IO.println("-----------All Courses sorted by fee ASC order---------");
+                return list.stream()
+                        .sorted(new CourseSortUtility())
+                       // .sorted((CourseDto c1, CourseDto c2) -> (int)(c1.fee() - c2.fee())) // here the compare logic of fee in ASC order must go
+                        .toList();
+            }
+            case 2->{
+                return
+                        list.stream()
+                                .sorted((CourseDto c1, CourseDto c2) -> { // here the compare logic of fee in DESC order must go
+                                     return (int)(c2.fee() - c1.fee());  //  400 300
+                                })
+                                .toList();
+            }
+            case 3->{
+                     return  list.stream()
+                                // .sorted((CourseDto c1, CourseDto c2) ->  c1.courseId() - c2.courseId() )
+                             .sorted(Comparator.comparing(CourseDto::courseId))
+                             .toList();
+            }
+            case 4->{
+                return  list.stream()
+                        .sorted((CourseDto c1, CourseDto c2) -> c1.courseName().compareToIgnoreCase(c2.courseName()))
+                        .toList();
+            }
+            default ->{
+                IO.println("invalid input..");
+                return List.of();
+            }
+        }
+
     }
 }

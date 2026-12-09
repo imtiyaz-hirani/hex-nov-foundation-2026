@@ -18,9 +18,10 @@ public class AdminController {
         IO.println("----------ADMIN------------");
         IO.println("1 to onboard instructor"); //-- u guys do it
         IO.println("2 to view course info"); // done
-        IO.println("3 to view learner info"); // i can do this now
+        IO.println("3 to view learner info"); // done
         IO.println("4 to view instructor info");//-- u guys do it
-        IO.println("5 to view course info for specific department"); //
+        IO.println("5 to view course info for specific department"); // done
+        IO.println("6 to view course info with sorting options");
         IO.println("0 to Exit");
         IO.println("---------------------------");
     }
@@ -41,5 +42,9 @@ public class AdminController {
         return adminDao.getCourseInfoByDepartment();
 
 
+    }
+
+    public List<CourseDto> getCourseInfoWithSorting() {
+        return adminDao.getCourseInfoWithSorting();
     }
 }

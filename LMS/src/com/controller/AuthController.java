@@ -64,6 +64,10 @@ public class AuthController {
                                 List<CourseDto> list = adminController.getCourseInfoByDepartment();
                                 list.forEach(System.out :: println);
                             }
+                            case 6->{
+                                List<CourseDto> list = adminController.getCourseInfoWithSorting();
+                                list.forEach(System.out :: println);
+                            }
                             default -> {
                                 IO.println("invalid input, try again");
                             }

@@ -15,9 +15,9 @@ public class LearnerController {
     public void process() {
         while(true){
             IO.println("--------------Learner Dashboard-----------");
-            IO.println("1 to see all enrolled courses");
+            IO.println("1 to see all enrolled courses"); // do this
             IO.println("2 to enroll in a course");
-            IO.println("3. View Courses by Instructor");
+            IO.println("3. View Courses by Instructor"); // done
             IO.println("0. Exit");
             IO.println("------------------------------------------");
             int input = sc.nextInt();

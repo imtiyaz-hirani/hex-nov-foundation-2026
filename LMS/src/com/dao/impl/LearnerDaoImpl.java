@@ -18,4 +18,6 @@ public class LearnerDaoImpl implements LearnerDao {
         return listCourses.stream()
                 .collect(Collectors.groupingBy(CourseDto::instructorName));
    }
+   // do one group by using sql
+    // call enroll proc
 }
